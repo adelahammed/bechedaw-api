@@ -54,13 +54,38 @@ export const auth = betterAuth({
         defaultValue: false,
         input: false,
       },
+      phone: {
+        type: "string",
+        required: false,
+        input: false,
+      },
+      address: {
+        type: "string",
+        required: false,
+        input: false,
+      },
+      businessName: {
+        type: "string",
+        required: false,
+        input: false,
+      },
+      businessDescription: {
+        type: "string",
+        required: false,
+        input: false,
+      },
+      wishlist: {
+        type: "string[]",
+        required: false,
+        defaultValue: [],
+        input: false,
+      },
     },
   },
   databaseHooks: {
     user: {
       create: {
         before: async (user) => {
-          // Only "user" or "seller" may self-register; "admin" is never allowed.
           const requestedRole =
             user.role === "seller" ? "seller" : "user";
           return {
@@ -69,6 +94,7 @@ export const auth = betterAuth({
               role: requestedRole,
               sellerStatus: requestedRole === "seller" ? "pending" : null,
               isBanned: false,
+              wishlist: [],
             },
           };
         },

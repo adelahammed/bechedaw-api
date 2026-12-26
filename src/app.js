@@ -20,7 +20,6 @@ app.use(
   })
 );
 
-// Better Auth must be mounted before body parsers consume the request stream.
 app.all("/api/auth/{*any}", toNodeHandler(auth));
 
 app.use(express.urlencoded({ extended: true }));
