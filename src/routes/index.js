@@ -6,6 +6,9 @@ import { sellerApplicationRouter } from "../modules/seller-application/seller-ap
 import { orderRouter } from "../modules/order/order.routes.js";
 import { paymentRouter } from "../modules/payment/payment.routes.js";
 import { reviewRouter } from "../modules/review/review.routes.js";
+import { dashboardRouter } from "../modules/dashboard/dashboard.routes.js";
+import { adminRouter } from "../modules/admin/admin.routes.js";
+import { chatRouter } from "../modules/chat/chat.routes.js";
 
 const router = Router();
 
@@ -20,5 +23,8 @@ router.use("/seller-applications", sellerApplicationRouter);
 router.use("/orders", orderRouter);
 router.use("/payments", paymentRouter);
 router.use("/reviews", reviewRouter);
+router.use("/dashboard", dashboardRouter);
+router.use("/admin", adminRouter);
+router.use("/chats", chatRouter);
 
 export default router;
