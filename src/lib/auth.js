@@ -85,9 +85,19 @@ export const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
-        before: async (user) => {
-          const requestedRole =
-            user.role === "seller" ? "seller" : "user";
+        before: async (user, ctx) => {
+          let requestedRole = user.role === "seller" ? "seller" : "user";
+          if (requestedRole === "user") {
+            const cookieStr =
+              ctx?.headers?.get?.("cookie") ??
+              ctx?.request?.headers?.get?.("cookie") ??
+              ctx?.context?.headers?.get?.("cookie") ??
+              "";
+            const match = cookieStr.match(/bechedaw_oauth_role=([^;]+)/);
+            if (match && decodeURIComponent(match[1]).trim() === "seller") {
+              requestedRole = "seller";
+            }
+          }
           return {
             data: {
               ...user,
