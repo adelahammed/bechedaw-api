@@ -5,6 +5,6 @@ export function getGeminiClient() {
   if (!env.geminiApiKey) return null;
   return {
     ai: new GoogleGenAI({ apiKey: env.geminiApiKey }),
-    model: env.geminiModel || "gemini-2.5-flash",
+    model: env.geminiModel || "gemini-3.5-flash-lite",
   };
 }
