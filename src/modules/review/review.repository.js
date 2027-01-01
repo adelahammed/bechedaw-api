@@ -16,6 +16,10 @@ function findByListing(listingId) {
   return reviewCollection.find({ listingId }).sort({ createdAt: -1 }).toArray();
 }
 
+function findLatest(limit = 3) {
+  return reviewCollection.find({}).sort({ createdAt: -1 }).limit(limit).toArray();
+}
+
 async function insert(doc) {
   await reviewCollection.insertOne(doc);
   return doc;
@@ -26,5 +30,6 @@ export default {
   findByReviewer,
   findBySeller,
   findByListing,
+  findLatest,
   insert,
 };

@@ -107,6 +107,8 @@ const create = async (req, res) => {
   const condition = typeof body.condition === "string" ? body.condition : "";
   const location = typeof body.location === "string" ? body.location.trim() : "";
   const price = Number(body.price);
+  const quantity =
+    body.quantity === undefined ? 1 : Number(body.quantity);
   const images = Array.isArray(body.images)
     ? body.images.filter((img) => typeof img === "string" && img.trim().length > 0)
     : [];
@@ -119,20 +121,22 @@ const create = async (req, res) => {
     !location ||
     !Number.isFinite(price) ||
     price <= 0 ||
+    !Number.isInteger(quantity) ||
+    quantity < 1 ||
     images.length === 0
   ) {
     sendError(
       res,
       400,
       "VALIDATION_ERROR",
-      "Valid title, description, category, condition, location, positive price, and at least one image are required."
+      "Valid title, description, category, condition, location, positive price, quantity >= 1, and at least one image are required."
     );
     return;
   }
 
   const sellerId = res.locals.session?.user?.id;
   const result = await listingService.createListing(
-    { title, description, categoryId, condition, location, price, images },
+    { title, description, categoryId, condition, location, price, quantity, images },
     sellerId
   );
 

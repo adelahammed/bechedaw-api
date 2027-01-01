@@ -14,6 +14,7 @@ function toPublicListing(doc, categoryMap = null) {
     description: doc.description,
     images: Array.isArray(doc.images) ? doc.images : [],
     price: doc.price,
+    quantity: typeof doc.quantity === "number" ? doc.quantity : 1,
     categoryId: doc.categoryId,
     categoryName: category?.name ?? doc.categoryName ?? "",
     condition: doc.condition,
@@ -129,6 +130,7 @@ async function createListing(input, sellerId) {
     description: input.description,
     images: input.images,
     price: input.price,
+    quantity: input.quantity ?? 1,
     categoryId: input.categoryId,
     condition: input.condition,
     location: input.location,
@@ -166,6 +168,9 @@ async function updateListing(id, sellerId, input) {
   if (!activeOrders) {
     if (typeof input.price === "number" && input.price > 0) {
       fields.price = input.price;
+    }
+    if (typeof input.quantity === "number" && Number.isInteger(input.quantity) && input.quantity >= 1) {
+      fields.quantity = input.quantity;
     }
     if (typeof input.categoryId === "string" && input.categoryId) {
       const cat = await categoryRepository.findById(input.categoryId);

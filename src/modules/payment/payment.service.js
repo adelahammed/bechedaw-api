@@ -130,11 +130,26 @@ async function verifyStripeSession(sessionId, buyerId) {
       }
 
       if (ObjectId.isValid(order.listingId)) {
-        await listingCollection.updateOne(
+        const listingDoc = await listingCollection.findOne(
           { _id: new ObjectId(order.listingId) },
-          { $set: { status: "sold", updatedAt: now } },
           { session: dbSession }
         );
+        if (listingDoc) {
+          const currentQty =
+            typeof listingDoc.quantity === "number" ? listingDoc.quantity : 1;
+          const nextQty = Math.max(0, currentQty - 1);
+          await listingCollection.updateOne(
+            { _id: new ObjectId(order.listingId) },
+            {
+              $set: {
+                quantity: nextQty,
+                ...(nextQty === 0 ? { status: "sold" } : {}),
+                updatedAt: now,
+              },
+            },
+            { session: dbSession }
+          );
+        }
       }
     });
 

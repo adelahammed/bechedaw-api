@@ -51,6 +51,15 @@ const updateSellerStatus = async (req, res) => {
   res.json({ data: user });
 };
 
+const getSellerDetails = async (req, res) => {
+  const details = await adminService.getSellerDetails(req.params.id);
+  if (!details) {
+    sendError(res, 404, "NOT_FOUND", "Seller not found.");
+    return;
+  }
+  res.json({ data: details });
+};
+
 const listApplications = async (req, res) => {
   const status = typeof req.query.status === "string" ? req.query.status : undefined;
   const apps = await adminService.listSellerApplications(status);
@@ -82,6 +91,11 @@ const listListings = async (req, res) => {
   const result = await adminService.listListings(
     {
       status: typeof req.query.status === "string" ? req.query.status : undefined,
+      categoryId:
+        typeof req.query.categoryId === "string" ? req.query.categoryId : undefined,
+      condition:
+        typeof req.query.condition === "string" ? req.query.condition : undefined,
+      sort: typeof req.query.sort === "string" ? req.query.sort : "newest",
       q: typeof req.query.q === "string" ? req.query.q.trim() : undefined,
     },
     page,
@@ -132,9 +146,13 @@ const listOrders = async (req, res) => {
   const pageSize = parsePositiveInt(req.query.pageSize, 12, 50);
   const result = await adminService.listOrders(
     {
+      q: typeof req.query.q === "string" ? req.query.q.trim() : undefined,
       status: typeof req.query.status === "string" ? req.query.status : undefined,
       paymentStatus:
         typeof req.query.paymentStatus === "string" ? req.query.paymentStatus : undefined,
+      dateFrom:
+        typeof req.query.dateFrom === "string" ? req.query.dateFrom : undefined,
+      dateTo: typeof req.query.dateTo === "string" ? req.query.dateTo : undefined,
     },
     page,
     pageSize
@@ -191,6 +209,7 @@ export default {
   banUser,
   promoteUser,
   updateSellerStatus,
+  getSellerDetails,
   listApplications,
   reviewApplication,
   listListings,

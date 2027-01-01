@@ -46,6 +46,59 @@ async function hasReview(orderId) {
   return countReviews > 0;
 }
 
+async function findPartyDetails(buyerId, sellerId) {
+  const [buyer, seller] = await Promise.all([
+    ObjectId.isValid(buyerId)
+      ? db
+          .collection("user")
+          .findOne(
+            { _id: new ObjectId(buyerId) },
+            { projection: { name: 1, email: 1, phone: 1, address: 1, image: 1 } }
+          )
+      : null,
+    ObjectId.isValid(sellerId)
+      ? db
+          .collection("user")
+          .findOne(
+            { _id: new ObjectId(sellerId) },
+            {
+              projection: {
+                name: 1,
+                email: 1,
+                phone: 1,
+                address: 1,
+                businessName: 1,
+                image: 1,
+              },
+            }
+          )
+      : null,
+  ]);
+  return {
+    buyer: buyer
+      ? {
+          id: buyer._id.toHexString(),
+          name: buyer.name,
+          email: buyer.email,
+          phone: buyer.phone ?? "",
+          address: buyer.address ?? "",
+          image: buyer.image ?? null,
+        }
+      : null,
+    seller: seller
+      ? {
+          id: seller._id.toHexString(),
+          name: seller.businessName || seller.name,
+          ownerName: seller.name,
+          email: seller.email,
+          phone: seller.phone ?? "",
+          address: seller.address ?? "",
+          image: seller.image ?? null,
+        }
+      : null,
+  };
+}
+
 export default {
   findById,
   findByIdempotencyKey,
@@ -54,4 +107,5 @@ export default {
   insert,
   updateById,
   hasReview,
+  findPartyDetails,
 };

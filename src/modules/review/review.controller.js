@@ -69,9 +69,15 @@ const listByListing = async (req, res) => {
   res.json({ data: reviews });
 };
 
+const listLatest = async (_req, res) => {
+  const reviews = await reviewService.listLatestReviews(3);
+  res.json({ data: reviews });
+};
+
 export default {
   create,
   listMine,
   listBySeller,
   listByListing,
+  listLatest,
 };

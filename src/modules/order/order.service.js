@@ -30,7 +30,13 @@ async function createOrder({ buyerId, listingId, shippingAddress, idempotencyKey
   }
 
   const listing = await listingRepository.findById(listingId);
-  if (!listing || !["approved", "active"].includes(listing.status)) {
+  const availableQty =
+    typeof listing?.quantity === "number" ? listing.quantity : 1;
+  if (
+    !listing ||
+    !["approved", "active"].includes(listing.status) ||
+    availableQty < 1
+  ) {
     return { status: "listing_unavailable" };
   }
 
@@ -93,8 +99,16 @@ async function getOrderById(orderId, viewer) {
   ) {
     return null;
   }
-  const reviewed = await orderRepository.hasReview(orderId);
-  return { ...toPublicOrder(order), hasReview: reviewed };
+  const [reviewed, parties] = await Promise.all([
+    orderRepository.hasReview(orderId),
+    orderRepository.findPartyDetails(order.buyerId, order.sellerId),
+  ]);
+  return {
+    ...toPublicOrder(order),
+    hasReview: reviewed,
+    buyer: parties.buyer,
+    seller: parties.seller,
+  };
 }
 
 async function markShipped(orderId, sellerId) {

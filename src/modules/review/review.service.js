@@ -68,10 +68,16 @@ async function listListingReviews(listingId) {
   return rows.map(toPublicReview);
 }
 
+async function listLatestReviews(limit = 3) {
+  const rows = await reviewRepository.findLatest(limit);
+  return rows.map(toPublicReview);
+}
+
 export default {
   toPublicReview,
   createReview,
   listMyReviews,
   listSellerReviews,
   listListingReviews,
+  listLatestReviews,
 };

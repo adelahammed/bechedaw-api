@@ -27,6 +27,20 @@ async function setSellerStatus(userId, sellerStatus) {
   return userService.toPublicProfile(updated);
 }
 
+async function getSellerDetails(sellerId) {
+  const seller = await adminRepository.findUserById(sellerId);
+  if (!seller) return null;
+  const [listings, sales] = await Promise.all([
+    adminRepository.findSellerListings(sellerId),
+    adminRepository.findSellerSales(sellerId),
+  ]);
+  return {
+    seller: userService.toPublicProfile(seller),
+    listings: listings.map((row) => listingService.toPublicListing(row)),
+    sales: sales.map(orderService.toPublicOrder),
+  };
+}
+
 async function listSellerApplications(status) {
   const rows = await adminRepository.findSellerApplications(status);
   return rows.map((row) => ({
@@ -103,7 +117,16 @@ async function listOrders(query, page, pageSize) {
     adminRepository.findOrders(query, skip, pageSize),
     adminRepository.countOrders(query),
   ]);
-  return { orders: rows.map(orderService.toPublicOrder), totalItems };
+  return {
+    orders: rows.map((row) => ({
+      ...orderService.toPublicOrder(row),
+      buyerName: row.buyer?.name ?? "Unknown",
+      buyerEmail: row.buyer?.email ?? "",
+      sellerName: row.seller?.businessName || row.seller?.name || "Unknown",
+      sellerEmail: row.seller?.email ?? "",
+    })),
+    totalItems,
+  };
 }
 
 async function refundOrder(id) {
@@ -128,6 +151,11 @@ async function listTransactions(page, pageSize) {
       amount: row.amount,
       method: row.method,
       status: row.status,
+      buyerName: row.buyer?.name ?? "Unknown",
+      buyerEmail: row.buyer?.email ?? "",
+      buyerRole: row.buyer?.role ?? "user",
+      sellerName: row.seller?.businessName || row.seller?.name || "Unknown",
+      sellerEmail: row.seller?.email ?? "",
       createdAt: row.createdAt,
     })),
     totalItems,
@@ -153,6 +181,7 @@ export default {
   setBanStatus,
   promoteToSeller,
   setSellerStatus,
+  getSellerDetails,
   listSellerApplications,
   reviewSellerApplication,
   listListings,
